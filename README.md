@@ -26,7 +26,7 @@ An interactive fractal explorer in C and MiniLibX: Mandelbrot, Julia and Burning
 
 - Linux: `gcc`, `make`, `git` and the X11 headers (`libx11-dev libxext-dev libbsd-dev`).
 - macOS: Xcode command line tools and MiniLibX for OpenGL installed as `libmlx`.
-- Or only Docker: everything builds inside `ghcr.io/mlrcbsousa/minilibx`.
+- Or only Docker: everything builds inside `ghcr.io/manuel-software/minilibx`.
 
 ### Build
 
@@ -39,7 +39,7 @@ make            # on Linux this also fetches MiniLibX (pinned) into mlx/
 No X11 headers? Build and test in the container instead:
 
 ```bash
-make docker     # build + tests inside ghcr.io/mlrcbsousa/minilibx
+make docker     # build + tests inside ghcr.io/manuel-software/minilibx
 ```
 
 ### Usage
