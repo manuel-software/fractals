@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="version" content="__VERSION__" data-sha="__SHA__">
+<title>Fractals in the browser</title>
+<link rel="icon" href="../favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../favicon-light.svg" type="image/svg+xml" media="(prefers-color-scheme: light)">
+<link rel="icon" href="../favicon-dark.svg" type="image/svg+xml" media="(prefers-color-scheme: dark)">
+<meta name="description" content="Explore the Mandelbrot, Julia and Burning Ship sets on your phone or desktop: pinch to zoom, drag the Julia constant, pick and cycle palettes, save 4K images, record and share videos. A WebGL2 port of a C fractal renderer.">
+<link rel="canonical" href="__SITE_URL__/demo/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Fractals · manuel.software">
+<meta property="og:url" content="__SITE_URL__/demo/">
+<meta property="og:title" content="Fractals in the browser">
+<meta property="og:description" content="Zoom into the Mandelbrot, Julia and Burning Ship sets at 60 fps, on a phone or desktop. Cycle palettes, save 4K images, record and share videos.">
+<meta property="og:image" content="__SITE_URL__/demo/og.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Fractals in the browser: the Mandelbrot set">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Fractals in the browser">
+<meta name="twitter:description" content="Zoom into the Mandelbrot, Julia and Burning Ship sets at 60 fps. A WebGL2 port of a C fractal renderer.">
+<meta name="twitter:image" content="__SITE_URL__/demo/og.jpg">
+<meta name="author" content="Manuel Sousa">
+<meta name="theme-color" content="#0a0a0b">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png" sizes="180x180">
+<meta name="claude:search" content="An interactive fractal explorer that renders the Mandelbrot, Julia and Burning Ship sets on the GPU. Scroll or pinch to zoom, drag to pan, shift colours and drag the Julia constant with the mouse. A browser port of a C fractal renderer, full screen on a black ground with a small floating toolbar.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>/*DEMO_CSS*/</style>
+<style>
+  /* A dark "game screen": the page is always dark (class="dark"), the HUD is glass over the canvas. */
+  :root { --glass: rgba(20,20,23,.72); --glass-line: var(--grid-line);
+    --ccs-bg: rgba(20,20,23,.96); --ccs-fg: var(--foreground); --ccs-line: var(--grid-line); --ccs-accent: var(--accent);
+    --ccs-accent-fg: var(--accent-foreground); --ccs-font: var(--ms-font-sans); --ccs-radius: var(--radius); }
+  html, body { height: 100%; font: 14px/1.4 var(--ms-font-sans); overflow: hidden; overscroll-behavior: none; }
+  canvas { outline: none; display: block; width: 100vw; height: 100vh; height: 100dvh; touch-action: none; cursor: crosshair; }
+  #hud { position: fixed; inset: 0; pointer-events: none; display: flex; flex-direction: column; justify-content: space-between;
+    padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)); gap: 8px; }
+  #hud > * { pointer-events: auto; }
+  .top { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .bar { display: flex; gap: 2px; background: var(--glass); backdrop-filter: blur(8px); border: 1px solid var(--glass-line); border-radius: var(--radius); padding: 3px; }
+  .tools { flex-wrap: wrap; max-width: 100%; align-self: flex-start; }
+  @media (max-width: 640px) { .tools { align-self: stretch; justify-content: flex-start; } .tools .sep { display: none; } button { padding: 0 9px; } }
+  button { font: inherit; color: var(--foreground); background: transparent; border: 0; border-radius: var(--radius-sm); min-height: 44px; min-width: 44px; padding: 0 12px; white-space: nowrap; touch-action: manipulation; }
+  @media (hover: hover) { button:hover { background: rgba(255,255,255,.08); } }
+  button[aria-pressed="true"] { background: var(--accent); color: var(--accent-foreground); }
+  button[data-rec][aria-pressed="true"] { background: var(--destructive); }
+  .sep { width: 1px; background: var(--glass-line); margin: 6px 2px; flex: none; }
+  .info { color: var(--foreground); background: var(--glass); backdrop-filter: blur(8px); border-radius: var(--radius); padding: 7px 11px; font: var(--text-ui) var(--ms-font-mono); font-variant-numeric: tabular-nums; }
+  details { color: var(--foreground); background: var(--glass); backdrop-filter: blur(8px); border: 1px solid var(--glass-line); border-radius: var(--radius); padding: 8px 12px; max-width: 320px; }
+  summary { cursor: pointer; min-height: 28px; }
+  kbd { font: var(--text-meta) var(--ms-font-mono); background: rgba(255,255,255,.1); border-radius: var(--radius-sm); padding: 1px 5px; }
+  code { font-family: var(--ms-font-mono); }
+  .ver { margin: 8px 0 0; color: var(--muted-foreground); font-size: var(--text-meta); }
+  ul { padding-left: 18px; margin: 8px 0 2px; }
+  @media (max-width: 640px) { details { display: none; } .info { font-size: var(--text-meta); } }
+</style>
+</head>
+<body>
+<canvas aria-label="Fractal viewer" tabindex="0"></canvas>
+<div id="hud">
+  <div class="top">
+    <div class="bar" role="group" aria-label="Fractal">
+      <button data-f="0">Mandelbrot</button><button data-f="1">Julia</button><button data-f="2">Burning Ship</button>
+    </div>
+    <span class="info" data-info></span>
+    <details>
+      <summary>Keys</summary>
+      <ul>
+        <li>Scroll or pinch to zoom, drag to pan</li>
+        <li><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> move, <kbd>+</kbd><kbd>-</kbd> zoom</li>
+        <li><kbd>c</kbd> next palette, <kbd>a</kbd> cycle colours, <kbd>{</kbd><kbd>}</kbd> colour density</li>
+        <li><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> pick fractal, <kbd>r</kbd> reset everything</li>
+        <li><kbd>j</kbd> Julia follows the pointer (on a phone: drag with one finger)</li>
+        <li><kbd>[</kbd><kbd>]</kbd> iterations, <kbd>s</kbd> smooth / banded colour</li>
+        <li><kbd>p</kbd> 4K image, <kbd>v</kbd> record video, <kbd>d</kbd> dive (auto zoom)</li>
+      </ul>
+      The address bar keeps the view, so a link reopens the same spot.
+      <p class="ver">Build <code data-version>__VERSION__</code> · <a href="../">docs</a> · <a href="https://github.com/mlrcbsousa/fractals">source</a></p>
+    </details>
+  </div>
+  <div class="bar tools" role="toolbar" aria-label="Controls">
+    <button data-palette title="Next palette (c)">Classic</button><button data-key="a" title="Cycle colours (a)">Cycle</button><button data-follow title="Julia follows the pointer or finger (j)">Follow</button>
+    <span class="sep"></span>
+    <button data-key="-" aria-label="Zoom out" title="Zoom out (-)">−</button><button data-key="+" aria-label="Zoom in" title="Zoom in (+)">+</button><button data-key="[" aria-label="Fewer iterations" title="Fewer iterations ([)">Iter−</button><button data-key="]" aria-label="More iterations" title="More iterations (])">Iter+</button><button data-key="s" title="Smooth or banded colour (s)">Smooth</button><button data-dive title="Auto zoom into the centre (d)">Dive</button><button data-key="r" title="Reset everything (r)">Reset</button>
+    <span class="sep"></span>
+    <button data-snap title="Save a 4K PNG (p)">Snapshot</button><button data-rec title="Record video (v)">Record</button><button data-share title="Share this view">Share</button>
+  </div>
+</div>
+<script>/*BUNDLE*/</script>
+</body>
+</html>
