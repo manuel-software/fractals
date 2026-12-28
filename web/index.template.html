@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -26,34 +26,40 @@
 <meta name="twitter:description" content="Zoom into the Mandelbrot, Julia and Burning Ship sets at 60 fps. A WebGL2 port of a C fractal renderer.">
 <meta name="twitter:image" content="__SITE_URL__/demo/og.jpg">
 <meta name="author" content="Manuel Sousa">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#0a0a0b">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png" sizes="180x180">
 <meta name="claude:search" content="An interactive fractal explorer that renders the Mandelbrot, Julia and Burning Ship sets on the GPU. Scroll or pinch to zoom, drag to pan, shift colours and drag the Julia constant with the mouse. A browser port of a C fractal renderer, full screen on a black ground with a small floating toolbar.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>/*DEMO_CSS*/</style>
 <style>
-  :root { color-scheme: dark; font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
-    --ccs-bg: rgba(16,12,32,.96); --ccs-line: rgba(255,255,255,.14); --ccs-accent: #6b3cf0; }
-  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; overscroll-behavior: none; }
+  /* A dark "game screen": the page is always dark (class="dark"), the HUD is glass over the canvas. */
+  :root { --glass: rgba(20,20,23,.72); --glass-line: var(--grid-line);
+    --ccs-bg: rgba(20,20,23,.96); --ccs-fg: var(--foreground); --ccs-line: var(--grid-line); --ccs-accent: var(--accent);
+    --ccs-accent-fg: var(--accent-foreground); --ccs-font: var(--ms-font-sans); --ccs-radius: var(--radius); }
+  html, body { height: 100%; font: 14px/1.4 var(--ms-font-sans); overflow: hidden; overscroll-behavior: none; }
   canvas { outline: none; display: block; width: 100vw; height: 100vh; height: 100dvh; touch-action: none; cursor: crosshair; }
   #hud { position: fixed; inset: 0; pointer-events: none; display: flex; flex-direction: column; justify-content: space-between;
     padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)); gap: 8px; }
   #hud > * { pointer-events: auto; }
   .top { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-  .bar { display: flex; gap: 2px; background: rgba(20,14,40,.72); backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,.12); border-radius: 12px; padding: 3px; }
+  .bar { display: flex; gap: 2px; background: var(--glass); backdrop-filter: blur(8px); border: 1px solid var(--glass-line); border-radius: var(--radius); padding: 3px; }
   .tools { flex-wrap: wrap; max-width: 100%; align-self: flex-start; }
   @media (max-width: 640px) { .tools { align-self: stretch; justify-content: flex-start; } .tools .sep { display: none; } button { padding: 0 9px; } }
-  button { font: inherit; color: #ddd; background: transparent; border: 0; border-radius: 9px; min-height: 44px; min-width: 44px; padding: 0 12px; cursor: pointer; white-space: nowrap; touch-action: manipulation; }
+  button { font: inherit; color: var(--foreground); background: transparent; border: 0; border-radius: var(--radius-sm); min-height: 44px; min-width: 44px; padding: 0 12px; white-space: nowrap; touch-action: manipulation; }
   @media (hover: hover) { button:hover { background: rgba(255,255,255,.08); } }
-  button[aria-pressed="true"] { background: #6b3cf0; color: #fff; }
-  button[data-rec][aria-pressed="true"] { background: #d12a4a; }
-  .sep { width: 1px; background: rgba(255,255,255,.12); margin: 6px 2px; flex: none; }
-  .info { color: #cfc6ff; background: rgba(20,14,40,.72); backdrop-filter: blur(8px); border-radius: 10px; padding: 7px 11px; font-variant-numeric: tabular-nums; font-size: 13px; }
-  details { color: #ddd; background: rgba(20,14,40,.8); backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,.12); border-radius: 10px; padding: 8px 12px; max-width: 320px; }
+  button[aria-pressed="true"] { background: var(--accent); color: var(--accent-foreground); }
+  button[data-rec][aria-pressed="true"] { background: var(--destructive); }
+  .sep { width: 1px; background: var(--glass-line); margin: 6px 2px; flex: none; }
+  .info { color: var(--foreground); background: var(--glass); backdrop-filter: blur(8px); border-radius: var(--radius); padding: 7px 11px; font: var(--text-ui) var(--ms-font-mono); font-variant-numeric: tabular-nums; }
+  details { color: var(--foreground); background: var(--glass); backdrop-filter: blur(8px); border: 1px solid var(--glass-line); border-radius: var(--radius); padding: 8px 12px; max-width: 320px; }
   summary { cursor: pointer; min-height: 28px; }
-  kbd { font: 12px ui-monospace, monospace; background: rgba(255,255,255,.1); border-radius: 4px; padding: 1px 5px; }
-  .ver { margin: 8px 0 0; opacity: .7; font-size: 12px; } .ver a { color: #cfc6ff; }
+  kbd { font: var(--text-meta) var(--ms-font-mono); background: rgba(255,255,255,.1); border-radius: var(--radius-sm); padding: 1px 5px; }
+  code { font-family: var(--ms-font-mono); }
+  .ver { margin: 8px 0 0; color: var(--muted-foreground); font-size: var(--text-meta); }
   ul { padding-left: 18px; margin: 8px 0 2px; }
-  @media (max-width: 640px) { details { display: none; } .info { font-size: 12px; } }
-  @media (pointer: coarse) { input, select, textarea { font-size: max(16px, 1em); } } /* iOS zooms on fields under 16px */
+  @media (max-width: 640px) { details { display: none; } .info { font-size: var(--text-meta); } }
 </style>
 </head>
 <body>
